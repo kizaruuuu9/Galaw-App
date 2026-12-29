@@ -4,7 +4,6 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import com.example.galaw.data.local.StarterDataSeeder;
 import com.example.galaw.data.local.entity.WorkoutSessionEntity;
 import com.example.galaw.data.local.model.LoggedSetWithExercise;
 import com.example.galaw.data.repo.SessionRepository;

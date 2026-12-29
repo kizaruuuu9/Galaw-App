@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.galaw.R;
 import com.example.galaw.data.local.entity.WorkoutFolderEntity;
 import com.example.galaw.databinding.BottomSheetExerciseFilterBinding;
+import com.example.galaw.databinding.DialogNewFolderBinding;
 import com.example.galaw.databinding.DialogNewWorkoutBinding;
 import com.example.galaw.databinding.FragmentExercisePickerBinding;
 import com.example.galaw.ui.workouts.ExerciseMetadataFragment;
@@ -226,9 +227,10 @@ public class ExercisePickerFragment extends Fragment {
             }
             if (cachedFolders.isEmpty()) {
                 new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("No Folder Available")
-                        .setMessage("You can't add a workout without an existing folder. Please create a folder first.")
-                        .setPositiveButton("OK", null)
+                        .setTitle("Create a Folder First")
+                        .setMessage("Create a folder to organize your new workout.")
+                        .setPositiveButton("Create Folder", (d, w) -> showCreateFolderForWorkoutDialog(selected))
+                        .setNegativeButton("Cancel", null)
                         .show();
                 return;
             }
@@ -261,6 +263,49 @@ public class ExercisePickerFragment extends Fragment {
             viewModel.addExercisesToTemplate(templateId, selected);
             Navigation.findNavController(requireView()).navigateUp();
         }
+    }
+
+    private void showCreateFolderForWorkoutDialog(@NonNull ArrayList<String> selectedExerciseIds) {
+        Dialog dialog = new Dialog(requireContext());
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        DialogNewFolderBinding fBinding = DialogNewFolderBinding.inflate(LayoutInflater.from(requireContext()));
+        dialog.setContentView(fBinding.getRoot());
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        fBinding.tvDialogTitle.setText(R.string.new_folder_title);
+        fBinding.tvDialogSubtitle.setText(R.string.new_folder_subtitle);
+        fBinding.btnCreate.setText(R.string.action_create);
+        fBinding.btnCancel.setOnClickListener(v -> dialog.dismiss());
+        fBinding.btnCreate.setOnClickListener(v -> {
+            String folderName = fBinding.etFolderName.getText() != null
+                    ? fBinding.etFolderName.getText().toString().trim()
+                    : "";
+            if (folderName.isEmpty()) {
+                Toast.makeText(requireContext(), "Enter a folder name", Toast.LENGTH_SHORT).show();
+                fBinding.etFolderName.requestFocus();
+                return;
+            }
+            dialog.dismiss();
+            viewModel.createFolderAndAddWorkout(folderName, selectedExerciseIds, newTemplateId -> {
+                if (!isAdded()) {
+                    return;
+                }
+                Toast.makeText(requireContext(), "Added to " + folderName, Toast.LENGTH_SHORT).show();
+                NavController nav = Navigation.findNavController(requireView());
+                Bundle args = new Bundle();
+                args.putString("templateId", newTemplateId);
+                NavOptions opts = new NavOptions.Builder()
+                        .setPopUpTo(R.id.exercisePickerFragment, true)
+                        .build();
+                nav.navigate(R.id.workoutDetailFragment, args, opts);
+            });
+        });
+
+        dialog.show();
+        fBinding.etFolderName.requestFocus();
     }
 
     private void showAddWorkoutToFolderDialog(@NonNull ArrayList<String> selectedExerciseIds) {

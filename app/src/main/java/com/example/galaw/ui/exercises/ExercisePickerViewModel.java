@@ -116,6 +116,14 @@ public class ExercisePickerViewModel extends AndroidViewModel {
         workoutRepository.addWorkoutToFolder(userId, folder.id, folder.name, exerciseIds, callback);
     }
 
+    public void createFolderAndAddWorkout(
+            @NonNull String folderName,
+            @NonNull List<String> exerciseIds,
+            @Nullable WorkoutRepository.TemplateCreatedCallback callback
+    ) {
+        workoutRepository.createFolderAndAddWorkout(userId, folderName, exerciseIds, callback);
+    }
+
     private void applyFilter() {
         List<ExerciseEntity> source = allExercises.getValue();
         if (source == null) {

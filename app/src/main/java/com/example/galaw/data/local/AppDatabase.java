@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
         RestTimerStateEntity.class,
         SyncMetadataEntity.class
     },
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters({Converters.class})
@@ -66,7 +66,41 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
-    public static final Migration[] ALL_MIGRATIONS = new Migration[]{MIGRATION_1_2, MIGRATION_2_3};
+    /**
+     * Clears legacy mock/seeded user data (local_guest rows and StarterDataSeeder templates/folders)
+     * while preserving real user-created records and the shared global exercise catalog.
+     */
+    public static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("DELETE FROM logged_sets WHERE user_id = 'local_guest'");
+            db.execSQL("DELETE FROM workout_sessions WHERE user_id = 'local_guest'");
+            db.execSQL(
+                    "DELETE FROM template_exercises WHERE user_id = 'local_guest' "
+                            + "OR id LIKE '%\\_te\\_m1\\_%' ESCAPE '\\' "
+                            + "OR id LIKE '%\\_te\\_mw\\_%' ESCAPE '\\' "
+                            + "OR id LIKE 'te\\_m1\\_%' ESCAPE '\\' "
+                            + "OR id LIKE 'te\\_mw\\_%' ESCAPE '\\'"
+            );
+            db.execSQL(
+                    "DELETE FROM workout_templates WHERE user_id = 'local_guest' "
+                            + "OR id LIKE '%\\_tpl\\_fullbody\\_m1' ESCAPE '\\' "
+                            + "OR id LIKE '%\\_tpl\\_my\\_workout' ESCAPE '\\' "
+                            + "OR id IN ('tpl_fullbody_m1', 'tpl_my_workout')"
+            );
+            db.execSQL(
+                    "DELETE FROM workout_folders WHERE user_id = 'local_guest' "
+                            + "OR id LIKE '%\\_folder\\_fullbody' ESCAPE '\\' "
+                            + "OR id LIKE '%\\_folder\\_my\\_workouts' ESCAPE '\\' "
+                            + "OR id IN ('folder_fullbody', 'folder_my_workouts')"
+            );
+            db.execSQL("DELETE FROM exercises WHERE user_id = 'local_guest' AND is_custom = 1");
+            db.execSQL("DELETE FROM rest_timer_state WHERE user_id = 'local_guest'");
+            db.execSQL("DELETE FROM sync_metadata WHERE user_id = 'local_guest'");
+        }
+    };
+
+    public static final Migration[] ALL_MIGRATIONS = new Migration[]{MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4};
 
     private static volatile AppDatabase instance;
     private static final ExecutorService IO_EXECUTOR = Executors.newFixedThreadPool(4);
@@ -98,7 +132,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         @Override
                         public void onCreate(@NonNull SupportSQLiteDatabase db) {
                             super.onCreate(db);
-                            IO_EXECUTOR.execute(() -> StarterDataSeeder.seedIfEmpty(getInstance(appContext)));
+                            ExerciseLibrarySeeder.seedInBackground(appContext);
                         }
                     });
                     if (ALL_MIGRATIONS.length > 0) {

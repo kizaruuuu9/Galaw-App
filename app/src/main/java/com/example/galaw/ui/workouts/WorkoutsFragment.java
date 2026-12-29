@@ -54,7 +54,13 @@ public class WorkoutsFragment extends Fragment implements WorkoutsListAdapter.Li
 
         viewModel.getRows().observe(getViewLifecycleOwner(), listRows -> {
             adapter.submitList(listRows);
-            binding.tvEmptyWorkouts.setVisibility(listRows.isEmpty() ? View.VISIBLE : View.GONE);
+            boolean empty = listRows.isEmpty();
+            binding.tvEmptyWorkouts.setVisibility(empty ? View.VISIBLE : View.GONE);
+            if (empty) {
+                binding.tvEmptyWorkouts.setText(viewModel.hasActiveSearchOrFilter()
+                        ? R.string.no_matching_workouts_message
+                        : R.string.no_workouts_message);
+            }
         });
 
         binding.btnSearch.setOnClickListener(v -> {

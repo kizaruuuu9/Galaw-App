@@ -52,6 +52,10 @@ export async function handleSyncPush(
   const rejectedIds: string[] = [];
 
   for (const row of payload.exercises ?? []) {
+    if (row.is_custom === 0 || (typeof row.id === "string" && row.id.startsWith("fedb_"))) {
+      rejectedIds.push(row.id);
+      continue;
+    }
     const existing = await getExistingMeta(env.DB, "exercises", row.id);
     const check = shouldAcceptIncoming(existing, row, userId);
     if (check.ownershipViolation) {
@@ -78,6 +82,13 @@ export async function handleSyncPush(
   }
 
   for (const row of payload.workoutTemplates ?? []) {
+    if (row.folder_id) {
+      const folderMeta = await getExistingMeta(env.DB, "workout_folders", row.folder_id);
+      if (folderMeta && folderMeta.user_id !== userId) {
+        rejectedIds.push(row.id);
+        continue;
+      }
+    }
     const existing = await getExistingMeta(env.DB, "workout_templates", row.id);
     const check = shouldAcceptIncoming(existing, row, userId);
     if (check.ownershipViolation) {
@@ -91,6 +102,11 @@ export async function handleSyncPush(
   }
 
   for (const row of payload.templateExercises ?? []) {
+    const tplMeta = await getExistingMeta(env.DB, "workout_templates", row.template_id);
+    if (tplMeta && tplMeta.user_id !== userId) {
+      rejectedIds.push(row.id);
+      continue;
+    }
     const existing = await getExistingMeta(env.DB, "template_exercises", row.id);
     const check = shouldAcceptIncoming(existing, row, userId);
     if (check.ownershipViolation) {
@@ -121,6 +137,13 @@ export async function handleSyncPush(
   }
 
   for (const row of payload.loggedSets ?? []) {
+    if (row.is_deleted !== 1 && row.session_id) {
+      const sessMeta = await getExistingMeta(env.DB, "workout_sessions", row.session_id);
+      if (sessMeta && sessMeta.user_id !== userId) {
+        rejectedIds.push(row.id);
+        continue;
+      }
+    }
     const existing = await getExistingMeta(env.DB, "logged_sets", row.id);
     const check = shouldAcceptIncoming(existing, row, userId);
     if (check.ownershipViolation) {
@@ -231,7 +254,7 @@ async function upsertExercise(db: D1Database, r: ExerciseRow, userId: string) {
       r.exercise_type ?? null,
       r.profile ?? null,
       r.position ?? null,
-      r.is_custom ?? 1,
+      1,
       r.is_unilateral ?? 0,
       r.is_alternating ?? 0,
       r.track_bodyweight ?? 0,

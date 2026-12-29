@@ -8,12 +8,10 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import com.example.galaw.common.ErrorSanitizer;
 import com.example.galaw.data.local.AppDatabase;
-import com.example.galaw.data.local.StarterDataSeeder;
 import com.example.galaw.data.remote.ApiClient;
 import com.example.galaw.data.remote.GalawApiService;
 import com.example.galaw.data.remote.dto.AuthDtos;
 import com.example.galaw.sync.ClientKeyDeriver;
-import com.example.galaw.sync.RoomLocalSyncStore;
 import com.example.galaw.sync.SyncManager;
 import com.example.galaw.sync.TokenStore;
 import retrofit2.Response;
@@ -185,13 +183,6 @@ public class AuthViewModel extends AndroidViewModel {
     private void completeLogin(@NonNull AuthDtos.AuthResponse body) {
         tokenStore.saveSession(body.accessToken, body.refreshToken, body.userId, body.email);
         tokenStore.setLastSyncError(null);
-        AppDatabase db = AppDatabase.getInstance(getApplication());
-        RoomLocalSyncStore.migrateGuestDataToUser(
-                db,
-                StarterDataSeeder.LOCAL_GUEST_USER_ID,
-                body.userId
-        );
-        StarterDataSeeder.seedTemplatesForUser(db, body.userId);
         SyncManager.schedulePeriodicSync(getApplication());
         SyncManager.triggerSyncNow(getApplication());
         authSuccess.postValue(true);

@@ -5,7 +5,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import com.example.galaw.data.local.StarterDataSeeder;
 import com.example.galaw.data.local.entity.TemplateExerciseEntity;
 import com.example.galaw.data.repo.WorkoutRepository;
 import java.util.ArrayList;

@@ -7,7 +7,6 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
-import com.example.galaw.data.local.StarterDataSeeder;
 import com.example.galaw.data.local.entity.WorkoutFolderEntity;
 import com.example.galaw.data.local.model.WorkoutTemplateSummary;
 import com.example.galaw.data.repo.WorkoutRepository;
@@ -101,6 +100,11 @@ public class WorkoutsViewModel extends AndroidViewModel {
         boolean next = !Boolean.TRUE.equals(editedOnlyFilter.getValue());
         editedOnlyFilter.setValue(next);
         return next;
+    }
+
+    public boolean hasActiveSearchOrFilter() {
+        String q = searchQuery.getValue();
+        return (q != null && !q.trim().isEmpty()) || Boolean.TRUE.equals(editedOnlyFilter.getValue());
     }
 
     public void toggleFolderExpanded(@NonNull WorkoutFolderEntity folder) {

@@ -55,7 +55,8 @@ public interface SessionDao {
             "FROM logged_sets ls " +
             "INNER JOIN exercises e ON e.id = ls.exercise_id " +
             "INNER JOIN workout_sessions ws ON ws.id = ls.session_id " +
-            "WHERE ls.session_id = :sessionId AND ls.user_id = :userId AND ls.is_deleted = 0 " +
+            "WHERE ls.session_id = :sessionId AND ls.user_id = :userId AND ws.user_id = :userId AND ls.is_deleted = 0 " +
+            "AND ((e.is_custom = 0 AND (e.user_id = 'system' OR e.user_id IS NULL)) OR e.user_id = :userId) " +
             "ORDER BY ls.created_at_ms ASC, ls.set_index ASC")
     LiveData<List<LoggedSetWithExercise>> observeSessionSetsWithExercise(String sessionId, String userId);
 
@@ -64,7 +65,8 @@ public interface SessionDao {
             "FROM logged_sets ls " +
             "INNER JOIN exercises e ON e.id = ls.exercise_id " +
             "INNER JOIN workout_sessions ws ON ws.id = ls.session_id " +
-            "WHERE ls.user_id = :userId AND ls.is_deleted = 0 AND ls.is_completed = 1 AND ws.is_deleted = 0 " +
+            "WHERE ls.user_id = :userId AND ws.user_id = :userId AND ls.is_deleted = 0 AND ls.is_completed = 1 AND ws.is_deleted = 0 " +
+            "AND ((e.is_custom = 0 AND (e.user_id = 'system' OR e.user_id IS NULL)) OR e.user_id = :userId) " +
             "ORDER BY ws.started_at_ms ASC, ls.set_index ASC")
     LiveData<List<LoggedSetWithExercise>> observeAllCompletedSetsWithExercise(String userId);
 
@@ -76,7 +78,8 @@ public interface SessionDao {
             "FROM logged_sets ls " +
             "INNER JOIN exercises e ON e.id = ls.exercise_id " +
             "INNER JOIN workout_sessions ws ON ws.id = ls.session_id " +
-            "WHERE ls.user_id = :userId AND ls.is_deleted = 0 AND ls.is_completed = 1 AND ws.is_deleted = 0 " +
+            "WHERE ls.user_id = :userId AND ws.user_id = :userId AND ls.is_deleted = 0 AND ls.is_completed = 1 AND ws.is_deleted = 0 " +
+            "AND ((e.is_custom = 0 AND (e.user_id = 'system' OR e.user_id IS NULL)) OR e.user_id = :userId) " +
             "ORDER BY ws.started_at_ms DESC, ls.set_index ASC LIMIT 80")
     List<LoggedSetWithExercise> getRecentCompletedSetsWithExerciseSync(String userId);
 
@@ -178,10 +181,4 @@ public interface SessionDao {
 
     @Query("UPDATE logged_sets SET dirty = 0 WHERE id IN (:ids) AND user_id = :userId")
     void markSetsSynced(List<String> ids, String userId);
-
-    @Query("UPDATE workout_sessions SET user_id = :newUserId, dirty = 1 WHERE user_id = :oldUserId")
-    void reassignSessionsUser(String oldUserId, String newUserId);
-
-    @Query("UPDATE logged_sets SET user_id = :newUserId, dirty = 1 WHERE user_id = :oldUserId")
-    void reassignSetsUser(String oldUserId, String newUserId);
 }

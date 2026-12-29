@@ -64,4 +64,46 @@ public class AppDatabaseMigrationTest {
             }
         }
     }
+
+    @Test
+    public void migrate3To4RemovesMockSeedDataAndPreservesRealUserAndGlobalExercises() throws IOException {
+        try (SupportSQLiteDatabase db = helper.createDatabase(TEST_DB, 3)) {
+            db.execSQL(
+                    "INSERT INTO exercises (id, user_id, name, category, primary_muscles_json, secondary_muscles_json, is_custom, is_unilateral, created_at_ms, updated_at_ms, is_deleted, dirty) " +
+                    "VALUES ('fedb_bench', 'system', 'Bench Press', 'Chest', '[\"chest\"]', '[]', 0, 0, 1000, 1000, 0, 0)"
+            );
+            db.execSQL(
+                    "INSERT INTO workout_folders (id, user_id, name, sort_order, is_expanded, created_at_ms, updated_at_ms, is_deleted, dirty) " +
+                    "VALUES ('user_1_folder_fullbody', 'user_1', 'FULLBODY', 0, 1, 1000, 1000, 0, 1)"
+            );
+            db.execSQL(
+                    "INSERT INTO workout_folders (id, user_id, name, sort_order, is_expanded, created_at_ms, updated_at_ms, is_deleted, dirty) " +
+                    "VALUES ('real_folder_uuid', 'user_1', 'Push Pull Legs', 1, 1, 1000, 1000, 0, 1)"
+            );
+            db.execSQL(
+                    "INSERT INTO workout_templates (id, user_id, folder_id, name, sort_order, created_at_ms, updated_at_ms, is_deleted, dirty) " +
+                    "VALUES ('user_1_tpl_fullbody_m1', 'user_1', 'user_1_folder_fullbody', 'FULLBODY M-1', 0, 1000, 1000, 0, 1)"
+            );
+            db.execSQL(
+                    "INSERT INTO workout_templates (id, user_id, folder_id, name, sort_order, created_at_ms, updated_at_ms, is_deleted, dirty) " +
+                    "VALUES ('real_tpl_uuid', 'user_1', 'real_folder_uuid', 'My Push Day', 0, 1000, 1000, 0, 1)"
+            );
+        }
+        try (SupportSQLiteDatabase migrated = helper.runMigrationsAndValidate(
+                TEST_DB, 4, true, AppDatabase.MIGRATION_3_4)) {
+            try (Cursor c = migrated.query("SELECT id FROM workout_folders WHERE user_id = 'user_1'")) {
+                assertTrue(c.moveToFirst());
+                assertEquals("real_folder_uuid", c.getString(0));
+                assertEquals(1, c.getCount());
+            }
+            try (Cursor c = migrated.query("SELECT id FROM workout_templates WHERE user_id = 'user_1'")) {
+                assertTrue(c.moveToFirst());
+                assertEquals("real_tpl_uuid", c.getString(0));
+                assertEquals(1, c.getCount());
+            }
+            try (Cursor c = migrated.query("SELECT id FROM exercises WHERE id = 'fedb_bench'")) {
+                assertTrue(c.moveToFirst());
+            }
+        }
+    }
 }

@@ -5,7 +5,6 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
-import com.example.galaw.data.local.StarterDataSeeder;
 import com.example.galaw.data.local.entity.WorkoutTemplateEntity;
 import com.example.galaw.data.local.model.TemplateExerciseWithDetail;
 import com.example.galaw.data.repo.WorkoutRepository;

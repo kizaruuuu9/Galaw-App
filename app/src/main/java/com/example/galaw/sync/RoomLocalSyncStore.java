@@ -45,24 +45,6 @@ public class RoomLocalSyncStore implements SyncEngine.LocalSyncStore {
         this.deletesStore = context != null ? new PendingRemoteDeletesStore(context) : null;
     }
 
-    public static void migrateGuestDataToUser(
-            @NonNull AppDatabase db,
-            @NonNull String guestUserId,
-            @NonNull String realUserId
-    ) {
-        if (guestUserId.equals(realUserId)) {
-            return;
-        }
-        db.runInTransaction(() -> {
-            db.exerciseDao().reassignUser(guestUserId, realUserId);
-            db.workoutDao().reassignFoldersUser(guestUserId, realUserId);
-            db.workoutDao().reassignTemplatesUser(guestUserId, realUserId);
-            db.workoutDao().reassignTemplateExercisesUser(guestUserId, realUserId);
-            db.sessionDao().reassignSessionsUser(guestUserId, realUserId);
-            db.sessionDao().reassignSetsUser(guestUserId, realUserId);
-        });
-    }
-
     @NonNull
     @Override
     public SyncDtos.PushRequest collectDirty(@NonNull String userId) {
@@ -247,6 +229,9 @@ public class RoomLocalSyncStore implements SyncEngine.LocalSyncStore {
         db.runInTransaction(() -> {
             if (response.exercises != null) {
                 for (SyncDtos.ExerciseDto dto : response.exercises) {
+                    if (dto.id == null || dto.id.startsWith("fedb_") || dto.is_custom == 0) {
+                        continue;
+                    }
                     ExerciseEntity existing = exerciseDao.getRawForUserSync(dto.id, userId);
                     if (shouldApplyRemote(existing != null ? existing.updatedAtMs : -1L, dto.updated_at_ms, dto.is_deleted)) {
                         ExerciseEntity e = new ExerciseEntity();
@@ -261,7 +246,7 @@ public class RoomLocalSyncStore implements SyncEngine.LocalSyncStore {
                         e.exerciseType = dto.exercise_type;
                         e.profile = dto.profile;
                         e.position = dto.position;
-                        e.isCustom = dto.is_custom;
+                        e.isCustom = 1;
                         e.isUnilateral = dto.is_unilateral;
                         e.isAlternating = dto.is_alternating;
                         e.trackBodyweight = dto.track_bodyweight;

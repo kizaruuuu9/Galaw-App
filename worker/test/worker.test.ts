@@ -167,11 +167,13 @@ async function postJson(env: Env, path: string, body: unknown, token?: string, f
   );
 }
 
-async function getJson(env: Env, path: string, token: string) {
+async function getJson(env: Env, path: string, token?: string) {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
   return routeRequest(
     new Request(`https://worker.test${path}`, {
       method: "GET",
-      headers: { Authorization: `Bearer ${token}` },
+      headers,
     }),
     env
   );
@@ -681,5 +683,101 @@ describe("Galaw Worker Auth & Sync", () => {
     expect(pulled.exercises[0].track_bodyweight).toBe(1);
     expect(pulled.templateExercises[0].is_unilateral).toBe(1);
     expect(pulled.loggedSets[0].side).toBe("L");
+  });
+
+  it("isolates custom exercises per user and rejects non-custom global catalog pushes", async () => {
+    const env = makeEnv();
+    const resA = await postJson(env, "/auth/register", {
+      email: "ex_a@example.com",
+      clientKey: "client_key_ex_a_123456",
+    });
+    const userA = (await resA.json()) as { accessToken: string };
+
+    const resB = await postJson(env, "/auth/register", {
+      email: "ex_b@example.com",
+      clientKey: "client_key_ex_b_123456",
+    });
+    const userB = (await resB.json()) as { accessToken: string };
+
+    // User A pushes a custom exercise
+    const pushA = await postJson(
+      env,
+      "/sync/push",
+      {
+        exercises: [
+          {
+            id: "custom_ex_a1",
+            name: "User A Special Press",
+            category: "Chest",
+            equipment: "Dumbbell",
+            instructions: null,
+            primary_muscles_json: '["chest"]',
+            secondary_muscles_json: "[]",
+            is_custom: 1,
+            created_at_ms: 1000,
+            updated_at_ms: 2000,
+            is_deleted: 0,
+          },
+        ],
+      },
+      userA.accessToken
+    );
+    expect(pushA.status).toBe(200);
+
+    // User B must NOT pull User A's custom exercise
+    const pullB = (await (await getJson(env, "/sync/pull?since=0", userB.accessToken)).json()) as {
+      exercises: Array<{ id: string }>;
+    };
+    expect(pullB.exercises).toHaveLength(0);
+
+    // User B cannot overwrite User A's custom exercise
+    const attackB = await postJson(
+      env,
+      "/sync/push",
+      {
+        exercises: [
+          {
+            id: "custom_ex_a1",
+            name: "Hijacked",
+            category: "Chest",
+            equipment: null,
+            instructions: null,
+            primary_muscles_json: "[]",
+            secondary_muscles_json: "[]",
+            is_custom: 1,
+            created_at_ms: 1000,
+            updated_at_ms: 5000,
+            is_deleted: 1,
+          },
+        ],
+      },
+      userB.accessToken
+    );
+    expect(attackB.status).toBe(403);
+
+    // Pushing global catalog exercises (is_custom: 0 or fedb_*) is rejected
+    const pushGlobal = await postJson(
+      env,
+      "/sync/push",
+      {
+        exercises: [
+          {
+            id: "fedb_Barbell_Bench_Press",
+            name: "Barbell Bench Press",
+            category: "Chest",
+            equipment: "Barbell",
+            instructions: null,
+            primary_muscles_json: '["chest"]',
+            secondary_muscles_json: "[]",
+            is_custom: 0,
+            created_at_ms: 1000,
+            updated_at_ms: 2000,
+            is_deleted: 0,
+          },
+        ],
+      },
+      userA.accessToken
+    );
+    expect(pushGlobal.status).toBe(403);
   });
 });

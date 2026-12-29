@@ -172,8 +172,11 @@
 
     <TextView
         android:id="@+id/tv_empty_workouts"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.25"
+        android:paddingHorizontal="32dp"
         android:text="@string/no_workouts_message"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"

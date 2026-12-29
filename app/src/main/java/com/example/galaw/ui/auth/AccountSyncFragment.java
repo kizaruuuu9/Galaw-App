@@ -184,7 +184,11 @@ public class AccountSyncFragment extends Fragment {
             row.addView(tvEmail);
             row.addView(tvSwitch);
             row.setOnClickListener(v -> {
+                String outgoingUserId = tokenStore.getActiveUserId();
                 if (tokenStore.switchAccount(acc.userId)) {
+                    RestTimerService.cancelNotificationAndStop(requireContext());
+                    AppDatabase.ioExecutor().execute(() ->
+                            AppDatabase.getInstance(requireContext()).restTimerDao().clear(outgoingUserId));
                     tokenStore.setLastSyncError(null);
                     if (tokenStore.isSyncEnabled()) {
                         SyncManager.schedulePeriodicSync(requireContext());
@@ -243,12 +247,15 @@ public class AccountSyncFragment extends Fragment {
     }
 
     private void performSignOut() {
+        String outgoingUserId = tokenStore.getActiveUserId();
         String refresh = tokenStore.getRefreshToken();
         String url = tokenStore.getWorkerBaseUrl();
         RestTimerService.cancelNotificationAndStop(requireContext());
         AuthFragment.clearCredentialState(requireContext());
         SyncManager.pauseSyncWork(requireContext());
         tokenStore.clearSession();
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+        AppDatabase.ioExecutor().execute(() -> db.restTimerDao().clear(outgoingUserId));
         if (refresh != null) {
             AppDatabase.ioExecutor().execute(() -> {
                 try {

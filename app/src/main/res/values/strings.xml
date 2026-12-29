@@ -25,7 +25,8 @@
     <string name="folder_name_hint">Folder name (e.g. Push / Pull)</string>
     <string name="workout_name_hint">Workout name</string>
     <string name="split_tag_hint">Split tag (e.g. Full Body, Upper)</string>
-    <string name="no_workouts_message">No workouts yet. Tap + to create one.</string>
+    <string name="no_workouts_message">No workouts yet. Tap + to create a folder or add a workout.</string>
+    <string name="no_matching_workouts_message">No matching workouts found.</string>
 
     <!-- Workout Detail -->
     <string name="workout_breakdown">WORKOUT BREAKDOWN</string>

@@ -199,6 +199,80 @@ public class WorkoutRepository {
         });
     }
 
+    public void createFolderAndAddWorkout(
+            @NonNull String userId,
+            @NonNull String folderName,
+            @NonNull List<String> exerciseIds,
+            @Nullable TemplateCreatedCallback callback
+    ) {
+        String trimmedFolder = folderName.trim();
+        if (trimmedFolder.isEmpty() || exerciseIds.isEmpty()) {
+            return;
+        }
+        executor.execute(() -> {
+            String templateId = UUID.randomUUID().toString();
+            db.runInTransaction(() -> {
+                long now = System.currentTimeMillis();
+                List<WorkoutFolderEntity> existing = workoutDao.getFoldersSync(userId);
+                WorkoutFolderEntity folder = new WorkoutFolderEntity();
+                folder.id = UUID.randomUUID().toString();
+                folder.userId = userId;
+                folder.name = trimmedFolder;
+                folder.sortOrder = existing.size();
+                folder.isExpanded = 1;
+                folder.createdAtMs = now;
+                folder.updatedAtMs = now;
+                folder.isDeleted = 0;
+                folder.dirty = 1;
+                workoutDao.upsertFolder(folder);
+
+                WorkoutTemplateEntity template = new WorkoutTemplateEntity();
+                template.id = templateId;
+                template.userId = userId;
+                template.folderId = folder.id;
+                template.name = trimmedFolder;
+                template.splitTag = null;
+                template.isEdited = 0;
+                template.scheduledDaysMask = 0;
+                template.sortOrder = 0;
+                template.createdAtMs = now;
+                template.updatedAtMs = now;
+                template.isDeleted = 0;
+                template.dirty = 1;
+                workoutDao.upsertTemplate(template);
+
+                List<TemplateExerciseEntity> entities = new ArrayList<>(exerciseIds.size());
+                for (int i = 0; i < exerciseIds.size(); i++) {
+                    String exId = exerciseIds.get(i);
+                    ExerciseEntity ex = db.exerciseDao().getByIdSync(exId, userId);
+                    TemplateExerciseEntity item = new TemplateExerciseEntity();
+                    item.id = UUID.randomUUID().toString();
+                    item.userId = userId;
+                    item.templateId = templateId;
+                    item.exerciseId = exId;
+                    item.supersetGroup = i + 1;
+                    item.supersetIndex = 0;
+                    item.sortOrder = i;
+                    item.targetSets = 3;
+                    item.repMin = 8;
+                    item.repMax = 12;
+                    item.restSeconds = 120;
+                    item.isUnilateral = ex != null ? ex.isUnilateral : 0;
+                    item.createdAtMs = now;
+                    item.updatedAtMs = now;
+                    item.isDeleted = 0;
+                    item.dirty = 1;
+                    entities.add(item);
+                }
+                workoutDao.upsertTemplateExercises(entities);
+            });
+            scheduleSyncIfAvailable();
+            if (callback != null) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> callback.onCreated(templateId));
+            }
+        });
+    }
+
     public void addWorkoutToFolder(
             @NonNull String userId,
             @NonNull String folderId,

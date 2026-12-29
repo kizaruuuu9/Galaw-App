@@ -254,4 +254,42 @@ public class AppDatabaseDaoTest {
         assertEquals(60.0, result.get(0).weightKg, 0.001);
         assertEquals(8, result.get(0).reps);
     }
+
+    @Test
+    public void newUserStartsEmptyAndCustomExercisesAreStrictlyIsolated() {
+        long now = 1_700_000_000_000L;
+
+        ExerciseEntity globalEx = new ExerciseEntity();
+        globalEx.id = "fedb_bench";
+        globalEx.userId = StarterDataSeeder.SYSTEM_USER_ID;
+        globalEx.name = "Bench Press";
+        globalEx.category = "Chest";
+        globalEx.primaryMuscles = Collections.singletonList("chest");
+        globalEx.isCustom = 0;
+        globalEx.createdAtMs = now;
+        globalEx.updatedAtMs = now;
+        exerciseDao.upsert(globalEx);
+
+        ExerciseEntity customUserA = new ExerciseEntity();
+        customUserA.id = "custom_a";
+        customUserA.userId = "user_a";
+        customUserA.name = "User A Custom Fly";
+        customUserA.category = "Chest";
+        customUserA.primaryMuscles = Collections.singletonList("chest");
+        customUserA.isCustom = 1;
+        customUserA.createdAtMs = now;
+        customUserA.updatedAtMs = now;
+        exerciseDao.upsert(customUserA);
+
+        // User B starts with zero folders/sessions and sees global exercises but NOT User A's custom exercise
+        assertTrue(workoutDao.getFoldersSync("user_b").isEmpty());
+        assertTrue(sessionDao.getCompletedSessionsSync("user_b").isEmpty());
+
+        List<ExerciseEntity> userBAvailable = exerciseDao.getAvailableSync("user_b");
+        assertEquals(1, userBAvailable.size());
+        assertEquals("fedb_bench", userBAvailable.get(0).id);
+
+        List<ExerciseEntity> userAAvailable = exerciseDao.getAvailableSync("user_a");
+        assertEquals(2, userAAvailable.size());
+    }
 }

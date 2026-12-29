@@ -68,6 +68,7 @@ public interface WorkoutDao {
             "FROM template_exercises te " +
             "INNER JOIN exercises e ON e.id = te.exercise_id " +
             "WHERE te.template_id = :templateId AND te.user_id = :userId AND te.is_deleted = 0 AND e.is_deleted = 0 " +
+            "AND ((e.is_custom = 0 AND (e.user_id = 'system' OR e.user_id IS NULL)) OR e.user_id = :userId) " +
             "ORDER BY te.sort_order ASC")
     LiveData<List<TemplateExerciseWithDetail>> observeTemplateExercises(String templateId, String userId);
 
@@ -133,13 +134,4 @@ public interface WorkoutDao {
 
     @Query("UPDATE template_exercises SET dirty = 0 WHERE id IN (:ids) AND user_id = :userId")
     void markTemplateExercisesSynced(List<String> ids, String userId);
-
-    @Query("UPDATE workout_folders SET user_id = :newUserId, dirty = 1 WHERE user_id = :oldUserId")
-    void reassignFoldersUser(String oldUserId, String newUserId);
-
-    @Query("UPDATE workout_templates SET user_id = :newUserId, dirty = 1 WHERE user_id = :oldUserId")
-    void reassignTemplatesUser(String oldUserId, String newUserId);
-
-    @Query("UPDATE template_exercises SET user_id = :newUserId, dirty = 1 WHERE user_id = :oldUserId")
-    void reassignTemplateExercisesUser(String oldUserId, String newUserId);
 }
