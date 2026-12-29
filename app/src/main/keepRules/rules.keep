@@ -1,0 +1,37 @@
+# Galaw R8 Keep Rules
+
+# Remote DTOs serialized/deserialized via Gson + Retrofit
+-keep class com.example.galaw.data.remote.dto.** { *; }
+-keep class com.example.galaw.data.local.ExerciseLibrarySeeder$SeedItem { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
+
+# Retrofit service interface
+-keep interface com.example.galaw.data.remote.GalawApiService { *; }
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
+
+# Room entities and query projections
+-keep class com.example.galaw.data.local.entity.** { *; }
+-keep class com.example.galaw.data.local.model.** { *; }
+
+# Custom Views inflated from XML
+-keepclassmembers class * extends android.view.View {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+# MPAndroidChart (narrow keep for animator properties and data sets)
+-keepclassmembers class com.github.mikephil.charting.animation.ChartAnimator {
+    public void setPhaseX(float);
+    public void setPhaseY(float);
+}
+-keep class com.github.mikephil.charting.data.** { *; }
+-dontwarn com.github.mikephil.charting.**
+
+# OkHttp / Conscrypt optional platform warnings
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**

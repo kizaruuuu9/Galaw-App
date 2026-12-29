@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Dumbbell icon -->
+    <path
+        android:fillColor="@color/text_primary"
+        android:pathData="M18.3,15.9L19.6,14.6L18.3,13.3L15.1,16.5L7.5,8.9L10.7,5.7L9.4,4.4L8.1,5.7L6.8,4.4L4.9,6.3L3.6,5L2.3,6.3L3.6,7.6L1.7,9.5L3,10.8L1.7,12.1L3,13.4L6.2,10.2L13.8,17.8L10.6,21L11.9,22.3L13.2,21L14.5,22.3L16.4,20.4L17.7,21.7L19,20.4L17.7,19.1L19.6,17.2L18.3,15.9Z" />
+    <!-- Primary AI Sparkle -->
+    <path
+        android:fillColor="@color/amber_badge_text"
+        android:pathData="M18.5,2L19.45,4.55L22,5.5L19.45,6.45L18.5,9L17.55,6.45L15,5.5L17.55,4.55Z" />
+    <!-- Secondary tiny AI Sparkle -->
+    <path
+        android:fillColor="@color/red_soft_text"
+        android:pathData="M21.2,9.2L21.7,10.3L22.8,10.8L21.7,11.3L21.2,12.4L20.7,11.3L19.6,10.8L20.7,10.3Z" />
+</vector>

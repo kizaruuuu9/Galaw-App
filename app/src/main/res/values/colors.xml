@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Core Dark Obsidian Canvas & Surfaces -->
+    <color name="bg_obsidian">#FF0B0B0F</color>
+    <color name="surface_card">#FF15161D</color>
+    <color name="surface_elevated">#FF1C1E28</color>
+    <color name="surface_chip">#FF1E202B</color>
+    <color name="border_subtle">#FF262834</color>
+
+    <!-- Crimson-Red Accent Palette -->
+    <color name="red_primary">#FFDC2626</color>
+    <color name="red_primary_pressed">#FFB91C1C</color>
+    <color name="red_highlight">#FFEF4444</color>
+    <color name="red_soft_text">#FFF87171</color>
+    <color name="red_badge_bg">#FF2A1417</color>
+    <color name="red_secondary_muscle">#FF991B1B</color>
+
+    <!-- Status Badges -->
+    <color name="amber_badge_text">#FFF59E0B</color>
+    <color name="amber_badge_bg">#FF291D0E</color>
+    <color name="amber_badge_stroke">#FF78350F</color>
+
+    <!-- Semantic Progress Colors -->
+    <color name="progress_positive">#FF22C55E</color>
+    <color name="progress_neutral">#FF8B92A5</color>
+    <color name="progress_negative">#FFEF4444</color>
+
+    <!-- Typography & Neutrals -->
+    <color name="text_primary">#FFF5F6FA</color>
+    <color name="text_secondary">#FFA1A6B8</color>
+    <color name="text_muted">#FF6B7280</color>
+    <color name="text_on_red">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

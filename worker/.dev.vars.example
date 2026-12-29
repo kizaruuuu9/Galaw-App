@@ -1,0 +1,7 @@
+# Copy to worker/.dev.vars (never commit .dev.vars to Git).
+# Generate random hex secrets locally, e.g.: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=replace-with-random-64-char-hex
+PEPPER=replace-with-random-64-char-hex
+SALT_SECRET=replace-with-random-64-char-hex
+RESEND_API_KEY=re_replace_with_your_resend_key
+RESEND_FROM=Galaw <onboarding@resend.dev>

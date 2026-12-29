@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "galaw-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "galaw-db",
+      "database_id": "8a1ad2ef-529c-40cd-bd20-ec7f79187ef9",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV_AUTH",
+      "id": "de97590ae6104c95af285e5f1fbffcb0"
+    }
+  ]
+}

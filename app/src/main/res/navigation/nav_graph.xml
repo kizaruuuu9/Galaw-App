@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/workoutsFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.galaw.ui.home.HomeFragment"
+        android:label="@string/nav_home"
+        tools:layout="@layout/fragment_home" />
+
+    <fragment
+        android:id="@+id/statsFragment"
+        android:name="com.example.galaw.ui.stats.StatsFragment"
+        android:label="@string/nav_stats"
+        tools:layout="@layout/fragment_stats" />
+
+    <fragment
+        android:id="@+id/workoutsFragment"
+        android:name="com.example.galaw.ui.workouts.WorkoutsFragment"
+        android:label="@string/nav_workouts"
+        tools:layout="@layout/fragment_workouts" />
+
+    <fragment
+        android:id="@+id/libraryFragment"
+        android:name="com.example.galaw.ui.library.LibraryFragment"
+        android:label="@string/nav_library"
+        tools:layout="@layout/fragment_library" />
+
+    <fragment
+        android:id="@+id/workoutDetailFragment"
+        android:name="com.example.galaw.ui.workouts.WorkoutDetailFragment"
+        android:label="Workout Detail"
+        tools:layout="@layout/fragment_workout_detail" />
+
+    <fragment
+        android:id="@+id/exerciseMetadataFragment"
+        android:name="com.example.galaw.ui.workouts.ExerciseMetadataFragment"
+        android:label="@string/exercise_metadata_title"
+        tools:layout="@layout/fragment_exercise_metadata" />
+
+    <fragment
+        android:id="@+id/exerciseDetailFragment"
+        android:name="com.example.galaw.ui.exercises.ExerciseDetailFragment"
+        android:label="@string/exercise_title"
+        tools:layout="@layout/fragment_exercise_detail" />
+
+    <fragment
+        android:id="@+id/exercisePickerFragment"
+        android:name="com.example.galaw.ui.exercises.ExercisePickerFragment"
+        android:label="@string/new_workout_title"
+        tools:layout="@layout/fragment_exercise_picker" />
+
+    <fragment
+        android:id="@+id/createExerciseFragment"
+        android:name="com.example.galaw.ui.exercises.CreateExerciseFragment"
+        android:label="@string/create_exercise_title"
+        tools:layout="@layout/fragment_create_exercise" />
+
+    <fragment
+        android:id="@+id/activeWorkoutFragment"
+        android:name="com.example.galaw.ui.session.ActiveWorkoutFragment"
+        android:label="Active Workout"
+        tools:layout="@layout/fragment_active_workout" />
+
+    <fragment
+        android:id="@+id/authFragment"
+        android:name="com.example.galaw.ui.auth.AuthFragment"
+        android:label="Sign In"
+        tools:layout="@layout/fragment_auth" />
+
+    <fragment
+        android:id="@+id/signUpFragment"
+        android:name="com.example.galaw.ui.auth.SignUpFragment"
+        android:label="Create Account"
+        tools:layout="@layout/fragment_sign_up" />
+
+    <fragment
+        android:id="@+id/accountSyncFragment"
+        android:name="com.example.galaw.ui.auth.AccountSyncFragment"
+        android:label="@string/nav_cloud_sync"
+        tools:layout="@layout/fragment_account_sync" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.galaw.ui.settings.SettingsFragment"
+        android:label="@string/settings_title"
+        tools:layout="@layout/fragment_settings" />
+
+    <fragment
+        android:id="@+id/scheduleCalendarFragment"
+        android:name="com.example.galaw.ui.schedule.ScheduleCalendarFragment"
+        android:label="@string/calendar_title"
+        tools:layout="@layout/fragment_schedule_calendar" />
+</navigation>
